@@ -1,0 +1,61 @@
+{% extends 'todo_app/base.html' %}
+
+{% block title %}Lista de Tareas{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Lista de Tareas</h1>
+
+<!-- Enlace para crear una nueva tarea -->
+<a href="{% url 'todo_app:todo_create' %}" class="btn btn-primary mb-3">Crear Nueva Tarea</a>
+
+{% if todos %}
+    <div class="list-group">
+        {% for todo in todos %}
+            <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                <div>
+                    <!-- Título de la tarea, con enlace a los detalles -->
+                    <h5 class="mb-1">
+                        <a href="{% url 'todo_app:todo_detail' todo.pk %}" class="text-decoration-none">
+                            {{ todo.title }}
+                        </a>
+                        {% if todo.completed %}
+                            <!-- Insignia de completado si la tarea está marcada como tal -->
+                            <span class="badge bg-success ms-2">Completada</span>
+                        {% else %}
+                            <!-- Insignia de pendiente si la tarea no está completada -->
+                            <span class="badge bg-warning text-dark ms-2">Pendiente</span>
+                        {% endif %}
+                    </h5>
+                    <!-- Descripción de la tarea -->
+                    <p class="mb-1">{{ todo.description|truncatechars:100 }}</p>
+                    {% if todo.due_date %}
+                        <!-- Fecha de vencimiento si está definida -->
+                        <small class="text-muted">Vence: {{ todo.due_date }}</small>
+                    {% endif %}
+                </div>
+                <div class="btn-group" role="group" aria-label="Acciones de Tarea">
+                    <!-- Formulario para cambiar el estado de completado -->
+                    <form action="{% url 'todo_app:todo_toggle_complete' todo.pk %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn {% if todo.completed %}btn-warning{% else %}btn-success{% endif %} btn-sm">
+                            {% if todo.completed %}Marcar como Pendiente{% else %}Marcar como Completada{% endif %}
+                        </button>
+                    </form>
+                    <!-- Enlace para editar la tarea -->
+                    <a href="{% url 'todo_app:todo_update' todo.pk %}" class="btn btn-info btn-sm ms-2">Editar</a>
+                    <!-- Formulario para eliminar la tarea -->
+                    <form action="{% url 'todo_app:todo_delete' todo.pk %}" method="post" class="d-inline ms-2" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta tarea?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <!-- Mensaje si no hay tareas para mostrar -->
+    <div class="alert alert-info" role="alert">
+        No hay tareas disponibles. ¡Crea una nueva!
+    </div>
+{% endif %}
+{% endblock %}

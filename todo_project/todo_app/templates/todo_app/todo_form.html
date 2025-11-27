@@ -1,0 +1,48 @@
+{% extends 'todo_app/base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <!-- Título dinámico para el formulario (Crear Tarea o Editar Tarea) -->
+        <h1 class="card-title mb-0">{{ title }}</h1>
+    </div>
+    <div class="card-body">
+        <!-- Formulario para crear o editar una tarea -->
+        <form method="post">
+            {% csrf_token %} <!-- Token de seguridad requerido por Django para formularios POST -->
+            
+            <!-- Renderiza los campos del formulario. as_p los envuelve en etiquetas <p> -->
+            {% for field in form %}
+                <div class="mb-3">
+                    {{ field.label_tag }} <!-- Etiqueta del campo -->
+                    {{ field }} <!-- El campo de entrada -->
+                    {% if field.help_text %}
+                        <!-- Texto de ayuda para el campo, si existe -->
+                        <div class="form-text">{{ field.help_text }}</div>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <!-- Errores de validación del campo -->
+                        <div class="alert alert-danger">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+            
+            <!-- Errores no relacionados con campos específicos (ej. errores de formulario generales) -->
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- Botón para enviar el formulario -->
+            <button type="submit" class="btn btn-success">Guardar</button>
+            <!-- Botón para cancelar y volver a la lista de tareas -->
+            <a href="{% url 'todo_app:todo_list' %}" class="btn btn-secondary ms-2">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
